@@ -378,8 +378,12 @@ const App = (() => {
       }
     }
     if (saved) {
-      // 一轮已经结束才离开的，桌上不再画上一轮的牌（开局已经清过桌）
-      if (st.tributeDone && r.lastPlay) showTrick(r);
+      // 一轮打完后 lastPlay 已清空，桌上却还留着上一轮的牌。接着打时再摆出来，
+      // 下一轮会把上一轮的「不出」当成这一轮已经表过态。
+      if (st.tributeDone) {
+        if (r.lastPlay) showTrick(r);
+        else UI.clearPlayed();
+      }
       await UI.banner('接着打这一局', 1200);
       if (!alive()) return null;
       // 接风的横幅还没放就离开了，这里补一次
@@ -414,6 +418,7 @@ const App = (() => {
 
     for (;;) {
       const p = r.current;
+      if (!r.lastPlay) UI.clearPlayed();
       UI.setTurn(p);
       UI.renderPlayed(p, null);
       let act;
