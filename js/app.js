@@ -91,6 +91,9 @@ const App = (() => {
   const single = c => ({ cards: [c], pattern: { type: 'single', key: 0, len: 1 } });
   const pickOne = a => a[Math.floor(Math.random() * a.length)];
   const isReturn = () => !!st.pending && st.pending.mode === 'return';
+  // 还贡要还 10 以下的非级牌；手里一张都没有时（几乎不会发生）哪张都行，别把人卡住
+  const noneReturnable = () => !st.round.hands[HUMAN].some(c => Engine.canReturn(c, st.round.level));
+  const okReturn = c => Engine.canReturn(c, st.round.level) || noneReturnable();
 
   /* ---------- 大厅 ---------- */
 
@@ -301,7 +304,7 @@ const App = (() => {
     const ids = new Set(hand.map(c => c.id));
     st.groups = st.groups.filter(g => g.ids.every(id => ids.has(id)));
     for (const id of st.sel) if (!ids.has(id)) st.sel.delete(id);
-    const dim = isReturn() ? new Set(hand.filter(c => !Engine.canReturn(c, r.level)).map(c => c.id)) : null;
+    const dim = isReturn() && !noneReturnable() ? new Set(hand.filter(c => !Engine.canReturn(c, r.level)).map(c => c.id)) : null;
     UI.renderHand(Sorter.columns(hand, r.level, mode, st.groups), r.level,
       { sel: st.sel, dim, pick: st.pick, dealing: opts.dealing });
   }
@@ -693,7 +696,7 @@ const App = (() => {
     return new Promise(resolve => {
       const p = (st.pending = { mode: 'return', resolve, timer: 0, autoTimer: 0 });
       st.sel.clear();
-      UI.showActions('return', `选一张 10 或以下的牌还给${nameOf(giver)}（级牌不行）`);
+      UI.showActions('return', noneReturnable() ? `手里没有 10 或以下的牌，随便选一张还给${nameOf(giver)}` : `选一张 10 或以下的牌还给${nameOf(giver)}（级牌不行）`);
       drawHand();
       if (st.auto) autoAct(p);
     });
@@ -739,7 +742,7 @@ const App = (() => {
     const cards = selectedCards();
     if (p.mode === 'return') {
       if (cards.length !== 1) return UI.toast('请只选一张牌');
-      if (!Engine.canReturn(cards[0], r.level)) return UI.toast('只能还 10 或以下的牌（级牌不行）');
+      if (!okReturn(cards[0])) return UI.toast('只能还 10 或以下的牌（级牌不行）');
       return finishHuman(cards[0]);
     }
     if (!cards.length) return UI.toast('请先点选要出的牌，或点「提示」');
@@ -828,7 +831,7 @@ const App = (() => {
 
   function pickReturn(id) {
     const card = st.round.hands[HUMAN].find(c => c.id === id);
-    if (!card || !Engine.canReturn(card, st.round.level)) return UI.toast('只能还 10 或以下的牌（级牌不行）');
+    if (!card || !okReturn(card)) return UI.toast('只能还 10 或以下的牌（级牌不行）');
     st.sel = new Set([id]);
     markSel();
   }
