@@ -213,6 +213,18 @@ const Cards = (() => {
     }
   }
 
+  // 顺子挑出来的牌全是同花色时，它其实是同花顺（炸弹），sflushPlays 会单独列出：
+  // 有别的花色就换一张凑成普通顺子，换不了就返回 null
+  function plainStraight(info, cards) {
+    const suit = cards[0].suit;
+    if (cards.some(c => c.suit !== suit)) return cards;
+    for (let i = 0; i < cards.length; i++) {
+      const alt = info.byRank[cards[i].rank].find(c => c.suit !== suit);
+      if (alt) return cards.slice(0, i).concat(alt, cards.slice(i + 1));
+    }
+    return null;
+  }
+
   function seqPlays(info, width, per, type, minKey, out) {
     const w = info.wilds.length;
     for (let s = 1; s + width - 1 <= 14; s++) {
@@ -227,8 +239,10 @@ const Cards = (() => {
         need += per - use;
       }
       if (need > w) continue;
-      for (let j = 0; j < need; j++) cards.push(info.wilds[j]);
-      out.push(mkPlay(cards, type, top));
+      const cs = type === 'straight' ? plainStraight(info, cards) : cards;
+      if (!cs) continue;
+      for (let j = 0; j < need; j++) cs.push(info.wilds[j]);
+      out.push(mkPlay(cs, type, top));
     }
   }
 
