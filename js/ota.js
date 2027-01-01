@@ -17,7 +17,10 @@ const OTA = (() => {
   const P = (cap && cap.Plugins) || {};
   const android = !!(cap && cap.getPlatform && cap.getPlatform() === 'android' && P.Filesystem && P.App && P.WebView);
   const shell = window.laoyaoShell;   // Electron 的 preload 给的
-  const supported = (android || !!shell) && !!(window.crypto && crypto.subtle);
+  // 本版本关闭了在线更新：更新源指向上游仓库，装回来会把去掉的个人化内容带回来。
+  // 要恢复，先把下面的 REPO 换成自己的仓库、用 scripts/ota.mjs 配自己的签名密钥，再改回原来那行
+  // const supported = (android || !!shell) && !!(window.crypto && crypto.subtle);
+  const supported = false;
   const DATA = 'DATA';
   const PENDING = 'ota/pending.json';
 

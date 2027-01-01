@@ -1,6 +1,6 @@
 {
   "appId": "com.laoyao.guandan",
-  "appName": "老姚掼蛋",
+  "appName": "掼蛋",
   "webDir": "dist-web",
   "bundledWebRuntime": false,
   "server": {

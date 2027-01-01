@@ -1092,7 +1092,7 @@ const App = (() => {
     const levels = `我方打 ${rt(res.after[0])}　对方打 ${rt(res.after[1])}`;
     const fx = us ? 'win' : 'lose';
     const done = UI.modal(
-      `<div class="result-stamp"><b>老姚<br>掼蛋</b><small>姚苏洋 研发</small></div>
+      `<div class="result-stamp"><b>掼蛋</b></div>
        <h2>${title}</h2><table class="result-table">${rows}</table>
        <div class="result-up ${us ? 'win' : 'lose'}">${upText}</div><div class="result-rank${rated && rated.delta > 0 ? '' : ' flat'}">${rankLine(rated)}</div>
        <div class="result-levels">${levels}</div><p class="m-sub">下一局打 ${rt(res.after[W])}</p>`,
@@ -1139,7 +1139,7 @@ const App = (() => {
          <div class="champ-sub">对方先过了 A，这场惜败</div>`;
     const fx = us ? 'grand' : 'lose';
     const done = UI.modal(
-      `<div class="result-stamp"><b>老姚<br>掼蛋</b><small>姚苏洋 研发</small></div>
+      `<div class="result-stamp"><b>掼蛋</b></div>
        <div class="champ-head">${head}<div class="result-rank">${rank}</div></div>
        <div class="champ-body">
          <div class="champ-h">本场战绩</div>
@@ -1165,14 +1165,12 @@ const App = (() => {
 
   /* ---------- 规则 / 设置 / 关于 ---------- */
 
-  const SIGN = '<div class="m-sign"><span class="seal">姚苏<br>洋印</span>老姚掼蛋 · 姚苏洋 为老爸研发</div>';
-
   function showAbout() {
-    UI.modal(`<h2>关于老姚掼蛋</h2><div class="about">
-      <div class="about-title">老姚掼蛋</div>
-      <p>这是<b>姚苏洋</b>专门为老爸<b>老姚</b>研发的单机掼蛋。<br>不用联网、不用注册，三位电脑高手随时陪您打牌。</p>
-      <p class="about-wish">祝老爸天天开心，把把双上！</p>
-      <div class="m-sign"><span class="seal">姚苏<br>洋印</span>儿子 苏洋 · 2026 年</div>
+    UI.modal(`<h2>关于掼蛋</h2><div class="about">
+      <div class="about-title">掼蛋</div>
+      <p>不用联网、不用注册的单机掼蛋，三位电脑牌友随时陪您打牌。<br>两副牌、四人两队，从 2 打到 A，完整的掼蛋规则。</p>
+      <p class="about-wish">祝您天天开心，把把双上！</p>
+      <p class="about-src">基于开源项目 laoyao-guandan（GPL-3.0）</p>
     </div>`, [{ text: '知道了', value: true }]);
   }
 
@@ -1247,7 +1245,7 @@ const App = (() => {
       <div class="set-row"><span>牌型特效</span>${seg('fx', [[true, '开'], [false, '关']])}</div>
       <div class="set-row"><span>理牌方式</span>${seg('sortMode', [['smart', '智能'], ['rank', '点数'], ['suit', '花色'], ['count', '张数']])}</div>
       <div class="set-row"><span>记牌器</span>${seg('counter', [[true, '开'], [false, '关']])}</div></div>
-      <div class="set-foot">${SIGN}<span class="ota"><i id="otaText"></i>${OTA.supported ? '<span class="seg"><button id="otaBtn">检查更新</button></span>' : ''}</span></div>`,
+      <div class="set-foot"><span class="ota"><i id="otaText"></i>${OTA.supported ? '<span class="seg"><button id="otaBtn">检查更新</button></span>' : ''}</span></div>`,
     [{ text: '保存', value: true }]));
     const box = UI.el.modalBox;
     box.querySelectorAll('.seg[data-key] button').forEach(b => {
