@@ -375,9 +375,19 @@ const App = (() => {
       }
     }
     if (saved) {
-      if (st.tributeDone) showTrick(r);
+      // 一轮已经结束才离开的，桌上不再画上一轮的牌（开局已经清过桌）
+      if (st.tributeDone && r.lastPlay) showTrick(r);
       await UI.banner('接着打这一局', 1200);
       if (!alive()) return null;
+      // 接风的横幅还没放就离开了，这里补一次
+      if (st.tributeDone && !r.lastPlay) {
+        const last = st.log[st.log.length - 1];
+        if (last && last.trick === st.trickNo && last.note && last.note.endsWith(' 接风')) {
+          UI.speak('接风');
+          await UI.banner(`${last.note.slice(0, -3)} 接风，接着出牌`, 1300);
+          if (!alive()) return null;
+        }
+      }
     } else {
       await UI.banner(`第 ${m.roundNo + 1} 局　本局打 ${rt(r.level)}<small>红桃 ${rt(r.level)} 是万能牌（逢人配）</small>`, 2400);
       if (!alive()) return null;
@@ -472,15 +482,18 @@ const App = (() => {
       if (Engine.isRoundOver(r)) break;
 
       const adv = Engine.advance(r);
-      save();
       if (adv.trickOver) {
         st.trickNo++;
+        // 接风先记下再存档：接着等牌的时候离开，出牌记录里也不会少这一条
+        if (adv.jiefeng) st.log.push({ trick: st.trickNo, note: `${seatName(adv.leader)} 接风` });
+      }
+      save();
+      if (adv.trickOver) {
         UI.setTurn(-1);
         await wait(950);
         if (!alive()) return null;
         UI.clearPlayed();
         if (adv.jiefeng) {
-          st.log.push({ trick: st.trickNo, note: `${seatName(adv.leader)} 接风` });
           if (adv.leader === HUMAN) chat(2, ['交给你了！', '接着打！'], 0.9);
           UI.speak('接风');
           await UI.banner(`${nameOf(adv.leader)} 接风，接着出牌`, 1300);
